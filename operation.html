@@ -1,0 +1,1313 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LinkDrop - Cross Device Share</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f0f23;
+            --bg-card: #16162a;
+            --bg-elevated: #1e1e3a;
+            --border: #2a2a4a;
+            --text: #e8e8f0;
+            --text-muted: #8888aa;
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .app {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        /* Header */
+        .header {
+            padding: 20px 20px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+        }
+        .logo-text {
+            font-size: 20px; font-weight: 700;
+            background: linear-gradient(135deg, #fff, #a5a5ff);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .device-badge {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        /* Tabs */
+        .tabs {
+            display: flex;
+            padding: 0 20px;
+            gap: 4px;
+            border-bottom: 1px solid var(--border);
+        }
+        .tab {
+            flex: 1;
+            padding: 14px 8px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+        .tab .badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px; height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: none;
+        }
+        .tab .badge.show { display: block; }
+        /* Content */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 20px;
+        }
+        .panel { display: none; }
+        .panel.active { display: block; }
+        /* Connection Panel */
+        .conn-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        .conn-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .status-dot {
+            width: 12px; height: 12px;
+            border-radius: 50%;
+            background: var(--danger);
+            box-shadow: 0 0 8px var(--danger);
+            transition: all 0.3s;
+        }
+        .status-dot.connected {
+            background: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+        .status-text {
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .status-text.connected { color: var(--success); }
+        .status-text.disconnected { color: var(--danger); }
+        .my-id {
+            background: var(--bg-elevated);
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .my-id-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        .my-id-code {
+            font-family: 'SF Mono', monospace;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: 4px;
+        }
+        .id-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            justify-content: center;
+        }
+        .btn {
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        .btn-primary:hover { background: #5558e0; transform: translateY(-1px); }
+        .btn-secondary {
+            background: var(--bg-elevated);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-secondary:hover { background: #252550; }
+        .btn-block { width: 100%; justify-content: center; }
+        .btn-lg { padding: 14px 24px; font-size: 15px; }
+        /* Connect Input */
+        .connect-input-group {
+            display: flex;
+            gap: 8px;
+        }
+        .connect-input {
+            flex: 1;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: var(--text);
+            font-size: 16px;
+            font-family: monospace;
+            text-align: center;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .connect-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .connect-input::placeholder {
+            color: var(--text-muted);
+            letter-spacing: normal;
+            text-transform: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+        }
+        /* Send Panel */
+        .send-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .send-option {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .send-option:hover {
+            border-color: var(--accent);
+            background: var(--bg-elevated);
+            transform: translateY(-2px);
+        }
+        .send-option .icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        .send-option .label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+        .text-input-area {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .text-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+            min-height: 100px;
+            font-family: 'Inter', sans-serif;
+        }
+        .text-input::placeholder { color: var(--text-muted); }
+        .file-drop-zone {
+            background: var(--bg-card);
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 16px;
+        }
+        .file-drop-zone:hover, .file-drop-zone.dragover {
+            border-color: var(--accent);
+            background: var(--bg-elevated);
+        }
+        .file-drop-zone .icon { font-size: 40px; margin-bottom: 12px; }
+        .file-drop-zone .title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+        .file-drop-zone .subtitle { font-size: 13px; color: var(--text-muted); }
+        .file-input { display: none; }
+        /* Transfer List */
+        .transfer-list { display: flex; flex-direction: column; gap: 10px; }
+        .transfer-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .transfer-icon {
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            background: var(--bg-elevated);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .transfer-info { flex: 1; min-width: 0; }
+        .transfer-name {
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .transfer-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .transfer-actions {
+            display: flex;
+            gap: 6px;
+        }
+        .transfer-btn {
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            border: none;
+            background: var(--bg-elevated);
+            color: var(--text);
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        .transfer-btn:hover { background: var(--accent); color: white; }
+        .transfer-btn.danger:hover { background: var(--danger); }
+        /* Progress bar */
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--bg-elevated);
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #8b5cf6);
+            border-radius: 2px;
+            transition: width 0.3s;
+        }
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 90%;
+            max-width: 440px;
+        }
+        .toast {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: toastIn 0.3s ease;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .toast.success { border-left: 3px solid var(--success); }
+        .toast.error { border-left: 3px solid var(--danger); }
+        .toast.info { border-left: 3px solid var(--accent); }
+        /* QR Scanner overlay */
+        .qr-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 999;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .qr-overlay.active { display: flex; }
+        .qr-video {
+            width: 100%;
+            max-width: 320px;
+            border-radius: 16px;
+            border: 2px solid var(--accent);
+        }
+        .qr-close {
+            margin-top: 20px;
+            padding: 12px 32px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state .icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+        .empty-state .title { font-size: 16px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+        .empty-state .desc { font-size: 14px; }
+        /* Responsive */
+        @media (min-width: 768px) {
+            body { background: #0a0a1a; }
+            .app {
+                max-width: 520px;
+                border-left: 1px solid var(--border);
+                border-right: 1px solid var(--border);
+                background: var(--bg);
+            }
+        }
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+        /* Preview modal */
+        .preview-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 998;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .preview-modal.active { display: flex; }
+        .preview-content {
+            max-width: 100%;
+            max-height: 70vh;
+            border-radius: 12px;
+            object-fit: contain;
+        }
+        .preview-text {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            max-width: 100%;
+            max-height: 60vh;
+            overflow: auto;
+            font-size: 15px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .preview-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 20px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        /* QR Code display */
+        .qr-display {
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            display: inline-block;
+            margin: 12px auto;
+        }
+        .qr-display canvas, .qr-display img {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">📡</div>
+                <div class="logo-text">LinkDrop</div>
+            </div>
+            <div class="device-badge" id="deviceBadge">📱 Phone</div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="connect">
+                Connect
+                <span class="badge" id="connectBadge"></span>
+            </div>
+            <div class="tab" data-tab="send">
+                Send
+                <span class="badge" id="sendBadge"></span>
+            </div>
+            <div class="tab" data-tab="received">
+                Received
+                <span class="badge" id="receivedBadge"></span>
+            </div>
+        </div>
+        
+        <div class="content">
+            <!-- CONNECT PANEL -->
+            <div class="panel active" id="panel-connect">
+                <div class="conn-card">
+                    <div class="conn-status">
+                        <div class="status-dot" id="statusDot"></div>
+                        <div class="status-text disconnected" id="statusText">Not Connected</div>
+                    </div>
+                    
+                    <div class="my-id">
+                        <div class="my-id-label">Your Device Code</div>
+                        <div class="my-id-code" id="myId">----</div>
+                        <div class="id-actions">
+                            <button class="btn btn-secondary" onclick="copyId()">📋 Copy</button>
+                            <button class="btn btn-secondary" onclick="showQR()">📷 QR</button>
+                            <button class="btn btn-secondary" onclick="scanQR()">🔍 Scan</button>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 8px; font-size: 13px; color: var(--text-muted); text-align: center;">
+                        Enter code from another device
+                    </div>
+                    <div class="connect-input-group">
+                        <input type="text" class="connect-input" id="peerInput" placeholder="Enter 4-digit code" maxlength="4">
+                        <button class="btn btn-primary" onclick="connectToPeer()">Connect</button>
+                    </div>
+                </div>
+                
+                <div class="conn-card">
+                    <div style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+                        <strong style="color: var(--text);">How it works:</strong><br>
+                        1. Open this page on both devices<br>
+                        2. Both must be on the same Wi-Fi network<br>
+                        3. Copy your code or scan the QR code<br>
+                        4. Enter the other device's code and connect<br>
+                        5. Start sharing files instantly!
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SEND PANEL -->
+            <div class="panel" id="panel-send">
+                <div id="sendNotConnected" class="empty-state">
+                    <div class="icon">🔗</div>
+                    <div class="title">Not Connected</div>
+                    <div class="desc">Go to Connect tab to link with another device first</div>
+                </div>
+                
+                <div id="sendConnected" style="display:none;">
+                    <div class="send-options">
+                        <div class="send-option" onclick="showTextInput()">
+                            <div class="icon">📝</div>
+                            <div class="label">Text / Link</div>
+                        </div>
+                        <div class="send-option" onclick="document.getElementById('fileInput').click()">
+                            <div class="icon">📁</div>
+                            <div class="label">File / Photo</div>
+                        </div>
+                    </div>
+                    
+                    <div id="textInputArea" style="display:none;">
+                        <div class="text-input-area">
+                            <textarea class="text-input" id="textToSend" placeholder="Type or paste text, links, notes..."></textarea>
+                        </div>
+                        <button class="btn btn-primary btn-block btn-lg" onclick="sendText()">📤 Send Text</button>
+                    </div>
+                    
+                    <div class="file-drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                        <div class="icon">📂</div>
+                        <div class="title">Tap to choose files</div>
+                        <div class="subtitle">Or drag & drop here</div>
+                    </div>
+                    <input type="file" class="file-input" id="fileInput" multiple onchange="handleFiles(this.files)">
+                    
+                    <div id="sendQueue"></div>
+                </div>
+            </div>
+            
+            <!-- RECEIVED PANEL -->
+            <div class="panel" id="panel-received">
+                <div id="receivedEmpty" class="empty-state">
+                    <div class="icon">📥</div>
+                    <div class="title">No Files Yet</div>
+                    <div class="desc">Received files will appear here</div>
+                </div>
+                <div id="receivedList" class="transfer-list"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- QR Overlay -->
+    <div class="qr-overlay" id="qrOverlay">
+        <div id="qrContent"></div>
+        <button class="qr-close" onclick="closeQR()">Close</button>
+    </div>
+    
+    <!-- Preview Modal -->
+    <div class="preview-modal" id="previewModal">
+        <button class="preview-close" onclick="closePreview()">✕</button>
+        <div id="previewContent"></div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <script>
+        // ===================== STATE =====================
+        let myId = generateId();
+        let peerId = null;
+        let peerConnection = null;
+        let dataChannel = null;
+        let isConnected = false;
+        let receivedFiles = [];
+        let pendingFiles = [];
+        let fileChunks = {};
+        const CHUNK_SIZE = 16384; // 16KB chunks
+        
+        // ===================== INIT =====================
+        document.getElementById('myId').textContent = myId;
+        detectDevice();
+        setupTabs();
+        setupDragDrop();
+        startSignaling();
+        
+        function generateId() {
+            return Math.floor(1000 + Math.random() * 9000).toString();
+        }
+        
+        function detectDevice() {
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            document.getElementById('deviceBadge').textContent = isMobile ? '📱 Phone' : '💻 Laptop';
+        }
+        
+        function setupTabs() {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                    tab.classList.add('active');
+                    document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+                });
+            });
+        }
+        
+        // ===================== WEBRTC =====================
+        const ICE_SERVERS = [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' }
+        ];
+        
+        // Simple signaling via broadcast channel (same network) + fallback
+        let broadcastChannel = null;
+        let signalingSocket = null;
+        
+        function startSignaling() {
+            // Try BroadcastChannel first (works on same network, same browser)
+            if (typeof BroadcastChannel !== 'undefined') {
+                broadcastChannel = new BroadcastChannel('linkdrop_signaling');
+                broadcastChannel.onmessage = handleSignal;
+            }
+            
+            // Also try WebSocket fallback to a public signaling server
+            // Using a simple public STUN/TURN compatible approach
+            // For production, you'd run your own signaling server
+            connectToSignalingServer();
+        }
+        
+        function connectToSignalingServer() {
+            // Using a free public signaling server for demo
+            // In production, replace with your own server
+            try {
+                const wsUrl = 'wss://signaling.simplewebrtc.com:443/';
+                signalingSocket = new WebSocket(wsUrl);
+                signalingSocket.onopen = () => {
+                    signalingSocket.send(JSON.stringify({ type: 'register', id: myId }));
+                };
+                signalingSocket.onmessage = (e) => {
+                    const msg = JSON.parse(e.data);
+                    if (msg.to === myId) handleSignal({ data: msg });
+                };
+            } catch(e) {
+                console.log('WebSocket signaling not available, using local only');
+            }
+        }
+        
+        function sendSignal(data) {
+            data.from = myId;
+            if (peerId) data.to = peerId;
+            
+            if (broadcastChannel) {
+                broadcastChannel.postMessage(data);
+            }
+            if (signalingSocket && signalingSocket.readyState === WebSocket.OPEN) {
+                signalingSocket.send(JSON.stringify(data));
+            }
+        }
+        
+        function handleSignal(event) {
+            const msg = event.data || event;
+            if (!msg || msg.from === myId) return;
+            
+            if (msg.type === 'offer') {
+                handleOffer(msg);
+            } else if (msg.type === 'answer') {
+                handleAnswer(msg);
+            } else if (msg.type === 'candidate') {
+                handleCandidate(msg);
+            } else if (msg.type === 'request-connection') {
+                // Someone wants to connect to us
+                if (msg.to === myId) {
+                    peerId = msg.from;
+                    showToast('Connection request from ' + msg.from, 'info');
+                    createPeerConnection(false);
+                }
+            }
+        }
+        
+        function createPeerConnection(isInitiator) {
+            peerConnection = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+            
+            peerConnection.onicecandidate = (e) => {
+                if (e.candidate) {
+                    sendSignal({ type: 'candidate', candidate: e.candidate });
+                }
+            };
+            
+            peerConnection.onconnectionstatechange = () => {
+                if (peerConnection.connectionState === 'connected') {
+                    onConnected();
+                } else if (['disconnected', 'failed', 'closed'].includes(peerConnection.connectionState)) {
+                    onDisconnected();
+                }
+            };
+            
+            if (isInitiator) {
+                dataChannel = peerConnection.createDataChannel('fileTransfer', {
+                    ordered: true
+                });
+                setupDataChannel();
+                peerConnection.createOffer().then(offer => {
+                    peerConnection.setLocalDescription(offer);
+                    sendSignal({ type: 'offer', offer: offer });
+                });
+            } else {
+                peerConnection.ondatachannel = (e) => {
+                    dataChannel = e.channel;
+                    setupDataChannel();
+                };
+            }
+        }
+        
+        function setupDataChannel() {
+            dataChannel.onopen = () => onConnected();
+            dataChannel.onclose = () => onDisconnected();
+            dataChannel.onmessage = (e) => handleDataMessage(e.data);
+            dataChannel.onerror = (e) => {
+                showToast('Connection error', 'error');
+                console.error(e);
+            };
+        }
+        
+        function handleOffer(msg) {
+            peerId = msg.from;
+            createPeerConnection(false);
+            peerConnection.setRemoteDescription(new RTCSessionDescription(msg.offer));
+            peerConnection.createAnswer().then(answer => {
+                peerConnection.setLocalDescription(answer);
+                sendSignal({ type: 'answer', answer: answer });
+            });
+        }
+        
+        function handleAnswer(msg) {
+            peerConnection.setRemoteDescription(new RTCSessionDescription(msg.answer));
+        }
+        
+        function handleCandidate(msg) {
+            peerConnection.addIceCandidate(new RTCIceCandidate(msg.candidate));
+        }
+        
+        // ===================== CONNECTION UI =====================
+        function connectToPeer() {
+            const input = document.getElementById('peerInput').value.trim();
+            if (!input || input.length !== 4 || input === myId) {
+                showToast('Enter a valid 4-digit code', 'error');
+                return;
+            }
+            peerId = input;
+            showToast('Connecting to ' + peerId + '...', 'info');
+            
+            // Send connection request
+            sendSignal({ type: 'request-connection', to: peerId });
+            
+            // Also try creating connection directly
+            createPeerConnection(true);
+        }
+        
+        function onConnected() {
+            isConnected = true;
+            document.getElementById('statusDot').classList.add('connected');
+            document.getElementById('statusText').textContent = 'Connected to ' + peerId;
+            document.getElementById('statusText').classList.remove('disconnected');
+            document.getElementById('statusText').classList.add('connected');
+            document.getElementById('sendNotConnected').style.display = 'none';
+            document.getElementById('sendConnected').style.display = 'block';
+            showToast('Connected to ' + peerId + '!', 'success');
+        }
+        
+        function onDisconnected() {
+            isConnected = false;
+            document.getElementById('statusDot').classList.remove('connected');
+            document.getElementById('statusText').textContent = 'Not Connected';
+            document.getElementById('statusText').classList.remove('connected');
+            document.getElementById('statusText').classList.add('disconnected');
+            document.getElementById('sendNotConnected').style.display = 'block';
+            document.getElementById('sendConnected').style.display = 'none';
+            peerConnection = null;
+            dataChannel = null;
+        }
+        
+        function copyId() {
+            navigator.clipboard.writeText(myId).then(() => {
+                showToast('Code copied: ' + myId, 'success');
+            });
+        }
+        
+        // ===================== QR CODE =====================
+        function showQR() {
+            const overlay = document.getElementById('qrOverlay');
+            const content = document.getElementById('qrContent');
+            overlay.classList.add('active');
+            
+            // Generate QR with device info
+            const qrData = JSON.stringify({ id: myId, url: window.location.href });
+            
+            QRCode.toCanvas(qrData, { width: 250, margin: 2 }, (err, canvas) => {
+                if (!err) {
+                    content.innerHTML = '';
+                    canvas.style.borderRadius = '12px';
+                    content.appendChild(canvas);
+                    const label = document.createElement('div');
+                    label.textContent = 'Scan with other device';
+                    label.style.color = 'white';
+                    label.style.marginTop = '16px';
+                    label.style.fontSize = '14px';
+                    content.appendChild(label);
+                }
+            });
+        }
+        
+        function closeQR() {
+            document.getElementById('qrOverlay').classList.remove('active');
+            stopCamera();
+        }
+        
+        function scanQR() {
+            const overlay = document.getElementById('qrOverlay');
+            const content = document.getElementById('qrContent');
+            overlay.classList.add('active');
+            content.innerHTML = '<video class="qr-video" id="qrVideo" autoplay playsinline></video><div style="color:white;margin-top:16px;font-size:14px;">Point camera at QR code</div>';
+            
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+                .then(stream => {
+                    const video = document.getElementById('qrVideo');
+                    video.srcObject = stream;
+                    video.play();
+                    scanFrame(video);
+                })
+                .catch(() => {
+                    content.innerHTML = '<div style="color:white;">Camera access denied. Enter code manually.</div>';
+                });
+        }
+        
+        function scanFrame(video) {
+            if (!document.getElementById('qrOverlay').classList.contains('active')) return;
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth || 320;
+            canvas.height = video.videoHeight || 240;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imageData.data, canvas.width, canvas.height);
+            
+            if (code) {
+                try {
+                    const data = JSON.parse(code.data);
+                    if (data.id) {
+                        document.getElementById('peerInput').value = data.id;
+                        closeQR();
+                        connectToPeer();
+                        return;
+                    }
+                } catch(e) {
+                    // Try as plain ID
+                    if (/^\d{4}$/.test(code.data)) {
+                        document.getElementById('peerInput').value = code.data;
+                        closeQR();
+                        connectToPeer();
+                        return;
+                    }
+                }
+            }
+            
+            requestAnimationFrame(() => scanFrame(video));
+        }
+        
+        function stopCamera() {
+            const video = document.getElementById('qrVideo');
+            if (video && video.srcObject) {
+                video.srcObject.getTracks().forEach(t => t.stop());
+            }
+        }
+        
+        // ===================== SEND =====================
+        function showTextInput() {
+            const area = document.getElementById('textInputArea');
+            area.style.display = area.style.display === 'none' ? 'block' : 'none';
+        }
+        
+        function sendText() {
+            const text = document.getElementById('textToSend').value.trim();
+            if (!text) return;
+            if (!isConnected) {
+                showToast('Not connected!', 'error');
+                return;
+            }
+            
+            const msg = {
+                type: 'text',
+                content: text,
+                timestamp: Date.now()
+            };
+            
+            dataChannel.send(JSON.stringify(msg));
+            document.getElementById('textToSend').value = '';
+            showToast('Text sent!', 'success');
+        }
+        
+        function setupDragDrop() {
+            const zone = document.getElementById('dropZone');
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(event => {
+                zone.addEventListener(event, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+            });
+            ['dragenter', 'dragover'].forEach(event => {
+                zone.addEventListener(event, () => zone.classList.add('dragover'));
+            });
+            ['dragleave', 'drop'].forEach(event => {
+                zone.addEventListener(event, () => zone.classList.remove('dragover'));
+            });
+            zone.addEventListener('drop', (e) => handleFiles(e.dataTransfer.files));
+        }
+        
+        function handleFiles(files) {
+            if (!files.length) return;
+            if (!isConnected) {
+                showToast('Connect first!', 'error');
+                return;
+            }
+            
+            Array.from(files).forEach(file => {
+                sendFile(file);
+            });
+        }
+        
+        function sendFile(file) {
+            const fileId = generateId() + Date.now();
+            const fileInfo = {
+                type: 'file-start',
+                id: fileId,
+                name: file.name,
+                size: file.size,
+                mimeType: file.type,
+                timestamp: Date.now()
+            };
+            
+            dataChannel.send(JSON.stringify(fileInfo));
+            
+            // Read and send in chunks
+            const reader = new FileReader();
+            let offset = 0;
+            
+            function readChunk() {
+                const slice = file.slice(offset, offset + CHUNK_SIZE);
+                reader.readAsArrayBuffer(slice);
+            }
+            
+            reader.onload = (e) => {
+                const chunk = {
+                    type: 'file-chunk',
+                    id: fileId,
+                    offset: offset,
+                    data: Array.from(new Uint8Array(e.target.result))
+                };
+                
+                dataChannel.send(JSON.stringify(chunk));
+                offset += CHUNK_SIZE;
+                
+                // Update progress
+                const progress = Math.min(100, Math.round((offset / file.size) * 100));
+                updateSendProgress(fileId, progress);
+                
+                if (offset < file.size) {
+                    // Small delay to prevent overwhelming the channel
+                    setTimeout(readChunk, 10);
+                } else {
+                    dataChannel.send(JSON.stringify({ type: 'file-end', id: fileId }));
+                    showToast('Sent: ' + file.name, 'success');
+                }
+            };
+            
+            readChunk();
+            addToSendQueue(fileId, file.name, file.size);
+        }
+        
+        function addToSendQueue(id, name, size) {
+            const queue = document.getElementById('sendQueue');
+            const item = document.createElement('div');
+            item.className = 'transfer-item';
+            item.id = 'send-' + id;
+            item.innerHTML = `
+                <div class="transfer-icon">📄</div>
+                <div class="transfer-info">
+                    <div class="transfer-name">${escapeHtml(name)}</div>
+                    <div class="transfer-meta">${formatSize(size)} • Sending...</div>
+                    <div class="progress-bar"><div class="progress-fill" id="prog-${id}" style="width:0%"></div></div>
+                </div>
+            `;
+            queue.appendChild(item);
+        }
+        
+        function updateSendProgress(id, percent) {
+            const bar = document.getElementById('prog-' + id);
+            if (bar) bar.style.width = percent + '%';
+        }
+        
+        // ===================== RECEIVE =====================
+        function handleDataMessage(data) {
+            if (typeof data === 'string') {
+                const msg = JSON.parse(data);
+                
+                if (msg.type === 'text') {
+                    receiveText(msg);
+                } else if (msg.type === 'file-start') {
+                    startFileReceive(msg);
+                } else if (msg.type === 'file-chunk') {
+                    receiveFileChunk(msg);
+                } else if (msg.type === 'file-end') {
+                    finishFileReceive(msg.id);
+                }
+            }
+        }
+        
+        function receiveText(msg) {
+            const file = {
+                id: 'text-' + Date.now(),
+                type: 'text',
+                name: 'Text Message',
+                content: msg.content,
+                timestamp: msg.timestamp,
+                size: msg.content.length
+            };
+            receivedFiles.unshift(file);
+            renderReceived();
+            showToast('Received text message', 'success');
+            document.getElementById('receivedBadge').classList.add('show');
+        }
+        
+        function startFileReceive(info) {
+            fileChunks[info.id] = {
+                chunks: [],
+                info: info,
+                totalSize: 0
+            };
+        }
+        
+        function receiveFileChunk(msg) {
+            if (!fileChunks[msg.id]) return;
+            const chunk = new Uint8Array(msg.data);
+            fileChunks[msg.id].chunks[msg.offset / CHUNK_SIZE] = chunk;
+            fileChunks[msg.id].totalSize += chunk.length;
+        }
+        
+        function finishFileReceive(id) {
+            const fileData = fileChunks[id];
+            if (!fileData) return;
+            
+            // Reassemble file
+            const chunks = fileData.chunks.filter(c => c);
+            const totalLength = chunks.reduce((sum, c) => sum + c.length, 0);
+            const buffer = new Uint8Array(totalLength);
+            let offset = 0;
+            chunks.forEach(chunk => {
+                buffer.set(chunk, offset);
+                offset += chunk.length;
+            });
+            
+            const blob = new Blob([buffer], { type: fileData.info.mimeType });
+            const url = URL.createObjectURL(blob);
+            
+            const file = {
+                id: id,
+                type: 'file',
+                name: fileData.info.name,
+                size: fileData.info.size,
+                mimeType: fileData.info.mimeType,
+                blob: blob,
+                url: url,
+                timestamp: fileData.info.timestamp
+            };
+            
+            receivedFiles.unshift(file);
+            delete fileChunks[id];
+            renderReceived();
+            showToast('Received: ' + file.name, 'success');
+            document.getElementById('receivedBadge').classList.add('show');
+        }
+        
+        // ===================== RENDER RECEIVED =====================
+        function renderReceived() {
+            const empty = document.getElementById('receivedEmpty');
+            const list = document.getElementById('receivedList');
+            
+            if (receivedFiles.length === 0) {
+                empty.style.display = 'block';
+                list.innerHTML = '';
+                return;
+            }
+            
+            empty.style.display = 'none';
+            list.innerHTML = receivedFiles.map(f => {
+                const icon = getFileIcon(f);
+                const isImage = f.mimeType && f.mimeType.startsWith('image/');
+                const isVideo = f.mimeType && f.mimeType.startsWith('video/');
+                
+                return `
+                    <div class="transfer-item">
+                        <div class="transfer-icon">${icon}</div>
+                        <div class="transfer-info">
+                            <div class="transfer-name">${escapeHtml(f.name)}</div>
+                            <div class="transfer-meta">${formatSize(f.size)} • ${formatTime(f.timestamp)}</div>
+                        </div>
+                        <div class="transfer-actions">
+                            ${f.type === 'text' ? `<button class="transfer-btn" onclick="previewText('${f.id}')">👁</button>` : ''}
+                            ${isImage ? `<button class="transfer-btn" onclick="previewImage('${f.id}')">👁</button>` : ''}
+                            ${isVideo ? `<button class="transfer-btn" onclick="previewVideo('${f.id}')">▶</button>` : ''}
+                            <button class="transfer-btn" onclick="downloadFile('${f.id}')">⬇</button>
+                            <button class="transfer-btn danger" onclick="deleteFile('${f.id}')">🗑</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function getFileIcon(f) {
+            if (f.type === 'text') return '📝';
+            if (!f.mimeType) return '📄';
+            if (f.mimeType.startsWith('image/')) return '🖼';
+            if (f.mimeType.startsWith('video/')) return '🎬';
+            if (f.mimeType.startsWith('audio/')) return '🎵';
+            if (f.mimeType.includes('pdf')) return '📕';
+            if (f.mimeType.includes('zip') || f.mimeType.includes('rar') || f.mimeType.includes('7z')) return '📦';
+            return '📄';
+        }
+        
+        // ===================== ACTIONS =====================
+        function previewText(id) {
+            const file = receivedFiles.find(f => f.id === id);
+            if (!file) return;
+            document.getElementById('previewContent').innerHTML = `<div class="preview-text">${escapeHtml(file.content)}</div>`;
+            document.getElementById('previewModal').classList.add('active');
+        }
+        
+        function previewImage(id) {
+            const file = receivedFiles.find(f => f.id === id);
+            if (!file) return;
+            document.getElementById('previewContent').innerHTML = `<img class="preview-content" src="${file.url}" alt="${escapeHtml(file.name)}">`;
+            document.getElementById('previewModal').classList.add('active');
+        }
+        
+        function previewVideo(id) {
+            const file = receivedFiles.find(f => f.id === id);
+            if (!file) return;
+            document.getElementById('previewContent').innerHTML = `<video class="preview-content" src="${file.url}" controls autoplay></video>`;
+            document.getElementById('previewModal').classList.add('active');
+        }
+        
+        function closePreview() {
+            document.getElementById('previewModal').classList.remove('active');
+            document.getElementById('previewContent').innerHTML = '';
+        }
+        
+        function downloadFile(id) {
+            const file = receivedFiles.find(f => f.id === id);
+            if (!file) return;
+            
+            if (file.type === 'text') {
+                const blob = new Blob([file.content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'message.txt';
+                a.click();
+                URL.revokeObjectURL(url);
+            } else {
+                const a = document.createElement('a');
+                a.href = file.url;
+                a.download = file.name;
+                a.click();
+            }
+            showToast('Downloaded!', 'success');
+        }
+        
+        function deleteFile(id) {
+            const idx = receivedFiles.findIndex(f => f.id === id);
+            if (idx > -1) {
+                if (receivedFiles[idx].url) URL.revokeObjectURL(receivedFiles[idx].url);
+                receivedFiles.splice(idx, 1);
+                renderReceived();
+            }
+        }
+        
+        // ===================== UTILS =====================
+        function formatSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+        
+        function formatTime(ts) {
+            const d = new Date(ts);
+            return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast ' + type;
+            
+            const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+            toast.innerHTML = `<span>${icons[type] || 'ℹ️'}</span><span>${escapeHtml(message)}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        // Handle Enter key in connect input
+        document.getElementById('peerInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') connectToPeer();
+        });
+        
+        // Handle Enter key in text input
+        document.getElementById('textToSend').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.ctrlKey) sendText();
+        });
+    </script>
+</body>
+</html>'''
+
+# Save the file
+with open('/mnt/agents/output/linkdrop.html', 'w', encoding='utf-8') as f:
+    f.write(html_code)
+
+print("✅ LinkDrop app saved successfully!")
+print(f"📁 File size: {len(html_code):,} characters")
